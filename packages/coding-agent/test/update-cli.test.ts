@@ -14,6 +14,7 @@ import {
 	buildNpmInstallArgs,
 	downloadVerifiedBinary,
 	isMuslLinuxForTest,
+	isSourceCheckoutLauncherForTest,
 	parseUpdateArgs,
 	pruneBunInstallCache,
 	replaceBinaryForUpdate,
@@ -99,6 +100,19 @@ describe("update-cli libc detection", () => {
 });
 
 describe("update-cli install target detection", () => {
+	it("recognizes a source-checkout launcher through a PATH symlink", async () => {
+		const dir = await makeTempDir();
+		const launcher = path.join(dir, "repo", "packages", "coding-agent", "scripts", "omp");
+		const binDir = path.join(dir, "bin");
+		await fs.mkdir(path.dirname(launcher), { recursive: true });
+		await fs.mkdir(binDir, { recursive: true });
+		await Bun.write(launcher, "#!/bin/sh\n");
+		const linked = path.join(binDir, "omp");
+		await fs.symlink(launcher, linked);
+
+		expect(isSourceCheckoutLauncherForTest(linked)).toBe(true);
+	});
+
 	it("uses bun update when prioritized omp is inside bun global bin", () => {
 		const method = resolveUpdateMethodForTest("/Users/test/.bun/bin/omp", "/Users/test/.bun/bin");
 
