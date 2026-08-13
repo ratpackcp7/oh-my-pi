@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The `time_spent` status-line segment now shows elapsed wall-clock for the current top-level agent turn instead of cumulative session active time. The timer hides when the turn ends, so idle time between prompts is not displayed as active work.
+
+### Fixed
+
+- Fixed the default status line dropping the elapsed-time metric on narrow phone/tmux terminals: wrap priority now keeps `time_spent` with model and context instead of clipping it behind cache, cost, and other secondary segments. Throughput (`token_rate` / tok/s) is dropped first under zoom so it no longer crowds out elapsed time.
+- Fixed the status-line model label cutting version/name fragments with an ellipsis at narrow widths; it now compresses redundant provider words and filler first and keeps provider + version + distinguishing qualifier when those pieces can physically fit.
+
 ## [17.2.12] - 2026-08-08
 
 ### Fixed
