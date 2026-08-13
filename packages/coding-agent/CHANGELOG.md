@@ -4,6 +4,7 @@
 
 ### Changed
 
+- The default interactive status line now uses three deterministic rows: provider/model/effort + OMP identity, provider- and model-scoped quota usage + active task time + context tokens, and the current directory. Provider-native quota windows are preserved, and narrow terminals drop secondary metrics before these required fields.
 - The `time_spent` status-line segment now shows elapsed wall-clock for the current top-level agent turn instead of cumulative session active time. The timer hides when the turn ends, so idle time between prompts is not displayed as active work.
 
 ### Fixed
