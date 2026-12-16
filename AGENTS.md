@@ -1,27 +1,40 @@
-# Development Rules
+<!-- agents-md: v1 -->
+# AGENTS.md — Oh My Pi
 
-## Default context
+Hardened pi coding-agent monorepo: Bun TypeScript CLI (`packages/coding-agent/`), Rust natives (`crates/`), and Python robomp workers (`python/robomp/`).
 
-- This is a monorepo; unless a task says otherwise, "agent" means the `packages/coding-agent/` CLI implementation and that package is the default focus.
-- For package layout, coding-agent architecture, local loops, and subsystem references, read `packages/coding-agent/DEVELOPMENT.md` on demand.
-- Catalog values come from `@oh-my-pi/pi-catalog/<module>`; `@oh-my-pi/pi-ai` re-exports only model/effort types used by its own signatures.
+Done means: the repo-native gates pass (`bun run check`, `bun run test:rs`) plus focused tests covering the changed contract.
 
-## Project invariants
+## Docs
+- Unless a task says otherwise, the agent is the `packages/coding-agent/` CLI; before touching its internals or adding worker kinds, read `packages/coding-agent/DEVELOPMENT.md`.
+- Before style, worker, logging, TUI, test, changelog, or merge-format work, read `docs/development-conventions.md`.
+- Before Rust/native/build-profile work, read `Cargo.toml`, `.cargo/config.toml`, `rust-toolchain.toml`, plus the Rust section of the conventions doc.
+- Before `python/robomp/**` work, read `python/robomp/AGENTS.md` and keep robomp-only procedures there.
+- Before catalog work, read `packages/catalog/README.md`.
+- Contributor and PR policy lives in `CONTRIBUTING.md`; before release work, read the changelog/release sections of the conventions doc and inspect `scripts/release.ts`.
+- Before provider or model work, read `docs/providers.md` and `docs/models.md`.
+- Before settings, session, or environment work, read `docs/settings.md`, `docs/session.md`, and `docs/environment-variables.md`.
+- Before tool, skill, hook, or MCP work, read `docs/skills.md`, `docs/hooks.md`, and `docs/mcp-config.md`.
+- Before porting or native-binding work, read `docs/porting-to-natives.md` and `docs/natives-binding-contract.md`.
+- Before CLI reference questions, read `docs/cli-reference.md`.
 
-- Unless the user provides the exact text, do not comment on GitHub, create GitHub issues, or start public discussions.
-- Reuse central helpers before adding new ones; duplicate VCS, rendering, stream, temp-file, cache, or path logic is a bug. Detailed conventions: `docs/development-conventions.md#central-utilities`.
-- Prompts are static `.md` assets imported with `{ type: "text" }`; use Handlebars for dynamic content rather than building prompts in code.
-- Never hand-edit `packages/catalog/src/models.json`; for catalog work read `packages/catalog/README.md` first.
+## Key Facts
+- **Gates**: `bun run check` (TypeScript plus Rust checks) and `bun run test:rs`; run focused tests that exercise the changed observable contract.
+- **Catalog**: values come from `@oh-my-pi/pi-catalog/<module>`; `@oh-my-pi/pi-ai` re-exports only model/effort types its own signatures use.
+- **Prompts**: static `.md` assets imported with `{ type: "text" }`, with Handlebars for dynamic content.
+- **Config**: user settings and provider credentials follow `docs/settings.md` and `docs/secrets.md`; env vars are cataloged in `docs/environment-variables.md`.
+- **Runtime**: Bun over Node throughout; the conventions doc's Bun section records the import, I/O, and process-execution rules.
 
-## Read before relevant work
+## Architecture
+- Package layout and subsystem map live in `packages/coding-agent/DEVELOPMENT.md`; subsystem references in `docs/` carry their own trigger lines above.
+- Central helpers (VCS, rendering, stream, temp-file, cache, path) are the single source of truth; the conventions doc catalogs them.
+- Rust `crates/` back the TypeScript surface; see `docs/natives-architecture.md` and `docs/natives-binding-contract.md`.
+- Alternate hermetic build paths live in `bazel/` and `nix/`.
 
-- TypeScript/Bun style, workers, logging, TUI rendering, tests, changelogs, or merge formatting → `docs/development-conventions.md`.
-- Coding-agent internals or new worker kinds → `packages/coding-agent/DEVELOPMENT.md` plus `docs/development-conventions.md#worker-scripts`.
-- Rust/native/build-profile work → `Cargo.toml`, `.cargo/config.toml`, `rust-toolchain.toml`, and the Rust section in `docs/development-conventions.md`.
-- `python/robomp/**` work → also read `python/robomp/AGENTS.md`; keep robomp-only procedures there, not here.
-- Contributor/PR policy → `CONTRIBUTING.md`.
-- Release work → read the changelog/release sections in `docs/development-conventions.md` and inspect `scripts/release.ts` before acting.
-
-## Verification
-
-- Use repo-native gates: `bun check` for the TypeScript gate and `bun run test:rs` for Rust tests; choose focused tests that exercise the changed observable contract.
+## Rules
+- Reuse central helpers before adding new ones; duplicated VCS, rendering, stream, temp-file, cache, or path logic counts as a bug.
+- Keep prompts as static `.md` assets with Handlebars for dynamics; keep prompt-building logic out of code.
+- Leave `packages/catalog/src/models.json` hand-unedited; it is generated from catalog sources.
+- Post no GitHub comments, issues, or public discussions unless the user supplies the exact text.
+- Keep generated files generated: check the Generated Files section of the conventions doc before editing anything under a generated path.
+- Match the Good-vs-bad test-filter examples in the conventions doc when selecting tests.
